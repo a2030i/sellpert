@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { NOON_KEY_FILE_MAX_BYTES, readNoonKeyFile } from '../noonConnection'
+import { NOON_KEY_FILE_MAX_BYTES, normalizeNoonStatus, readNoonKeyFile } from '../noonConnection'
 
 function file(name: string, text: string, size = text.length) {
   return { name, size, text: async () => text }
@@ -21,6 +21,19 @@ describe('readNoonKeyFile', () => {
     ['missing fields', file('key.json', JSON.stringify({ key_id: 'k' }))],
   ])('rejects %s', async (_label, input) => {
     await expect(readNoonKeyFile(input)).rejects.toThrow()
+  })
+})
+
+describe('normalizeNoonStatus', () => {
+  it('turns unexpected responses into an empty status', () => {
+    expect(normalizeNoonStatus({ credentials: [] })).toEqual({ connections: [], oauth_available: false })
+    expect(normalizeNoonStatus(null)).toEqual({ connections: [], oauth_available: false })
+    expect(normalizeNoonStatus({ connections: [null, { project_code: 'x' }] }).connections).toEqual([])
+  })
+
+  it('keeps valid connections and fills missing report flags', () => {
+    const result = normalizeNoonStatus({ connections: [{ marketplace_account_id: 'a', project_code: 'P', is_active: true }] })
+    expect(result.connections[0]).toMatchObject({ marketplace_account_id: 'a', reports: { orders: false, transactions: false, invoices: false } })
   })
 })
 

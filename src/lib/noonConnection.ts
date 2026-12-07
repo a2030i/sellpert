@@ -12,6 +12,16 @@ export type NoonConnection = {
 
 export type NoonConnectionStatus = { connections: NoonConnection[]; oauth_available: boolean }
 
+/** Tolerates a missing or malformed response instead of breaking the integrations page. */
+export function normalizeNoonStatus(value: unknown): NoonConnectionStatus {
+  const body = value && typeof value === 'object' ? value as Record<string, unknown> : {}
+  const rows = Array.isArray(body.connections) ? body.connections : []
+  const connections = rows.filter((row): row is NoonConnection =>
+    Boolean(row) && typeof row === 'object' && typeof (row as NoonConnection).marketplace_account_id === 'string')
+    .map(row => ({ ...row, reports: { orders: row.reports?.orders === true, transactions: row.reports?.transactions === true, invoices: row.reports?.invoices === true } }))
+  return { connections, oauth_available: body.oauth_available === true }
+}
+
 export const NOON_KEY_FILE_MAX_BYTES = 20_000
 
 /**

@@ -4,6 +4,7 @@ import SellingAccountChooser from './SellingAccountChooser'
 import {
   NOON_REPORT_LABELS,
   callNoonConnect,
+  normalizeNoonStatus,
   readNoonKeyFile,
   type NoonConnectionStatus,
 } from '../lib/noonConnection'
@@ -23,7 +24,7 @@ export default function NoonConnectionCard({ merchantCode }: { merchantCode: str
   const load = useCallback(async () => {
     setLoadError('')
     try {
-      setStatus(await callNoonConnect({ action: 'status', merchant_code: merchantCode }))
+      setStatus(normalizeNoonStatus(await callNoonConnect({ action: 'status', merchant_code: merchantCode })))
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : 'تعذر تحميل حالة ربط نون')
     }
