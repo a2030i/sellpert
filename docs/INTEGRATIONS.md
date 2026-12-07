@@ -237,10 +237,44 @@ Synchronization compares provider orders against canonical orders and writes
 `orders` or rebuild financial sales. Adding provider names/capabilities does not
 authorize promoting this feed. Actual merchant enablement is `NEEDS_CONFIRMATION`.
 
+### Noon (direct connection, in progress)
+
+Owner decision (2026-12-07): Rakan and Claude build a new Noon connector. It is a
+new implementation against Noon's current documentation, not a restoration of the
+`sync-noon` code retired on 2026-08-10. Background, Noon's technical reply and the
+restart rules are in [the Noon kickoff document](NOON-CONNECTOR-KICKOFF.md).
+
+Current scope (connection only, no synchronization):
+
+- `noon-connect` actions `status`, `connect_key` and `disconnect`, scoped to one
+  selling account. The same caller, MFA and workspace checks as `amazon-connect`.
+- A Noon credential is a service-account key (`key_id`, RSA private key,
+  `project_code`). `connect_key` takes the key file the seller downloads after
+  creating an API user in their own Noon project. The seller chooses that user's
+  roles; Sellpert asks for report access only.
+- Before saving, the server logs in to Noon (RS256 JWT, session cookie) and lists
+  exportable report categories. The orders export
+  (`noon_noonoms_ordersexport`) is required; availability of the two finance
+  exports is recorded. The key is stored encrypted in `extra.secret_blob` through
+  `save_marketplace_credential`; the project code is the `seller_id`.
+- One active workspace per Noon project is enforced by a partial unique index.
+- `_shared/noonApi.ts` calls only allow-listed paths on
+  `noon-api-gateway.noon.partners`, sends an identifying User-Agent, refuses
+  redirects and never returns provider bodies or key material in errors.
+
+Not implemented yet: export scheduling and parsing, the queue entry, Noon's
+integrator OAuth route (needs Sellpert's approved Integration Access client; it
+grants Project Owner access and must be explained at consent), and any change to
+Noon file imports. Advertising is not available through the connection and stays
+a file import. Export request/response field names (`export_category_code`,
+`params`, `export_code`, `export_status`, `download_url`) are not shown in Noon's
+public reference pages; they are `NEEDS_CONFIRMATION` against a real response
+before synchronization relies on them.
+
 ### File-only and retired paths
 
 Amazon/Noon report imports remain in `platformParsers.ts` (Amazon also has the
-SP-API connection and sync above); other named parser
+SP-API connection and sync above; Noon has the connection-only work above); other named parser
 formats are not evidence of direct provider APIs. The migration
 `20260810180331_remove_retired_integrations_and_billing.sql` contains SQL to remove
 retired provider/billing paths while keeping imported data. Whether that migration

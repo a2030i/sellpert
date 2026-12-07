@@ -5,6 +5,7 @@ import type { Merchant } from '../lib/supabase'
 import { PLATFORM_MAP, PLATFORM_COLORS } from '../lib/constants'
 import MarketplaceConnections from './admin/MarketplaceConnections'
 import AmazonConnectionCard from '../components/AmazonConnectionCard'
+import NoonConnectionCard from '../components/NoonConnectionCard'
 import type { AmazonConnectionStatus } from '../lib/amazonConnection'
 import { amazonFileImportAllowedFromStatus, amazonFileImportMessage } from '../lib/amazonImportPolicy'
 import { PageHeader } from '../components/UI'
@@ -190,6 +191,8 @@ export default function Integrations({ merchant }: { merchant: Merchant | null }
       ) : null}
 
       {merchant ? <AmazonConnectionCard key={merchant.merchant_code} merchantCode={merchant.merchant_code} onStatusChange={onAmazonStatus} /> : null}
+
+      {merchant ? <NoonConnectionCard key={`noon-${merchant.merchant_code}`} merchantCode={merchant.merchant_code} /> : null}
 
       {merchant ? <section style={{ marginTop: 'var(--integration-section-gap)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 16, padding: 20, boxShadow: 'var(--shadow)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
