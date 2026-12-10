@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { waitForReleaseCI, validateReleaseContext } from './wait-for-release-ci.mjs'
-const context = { repository:'a2030i/sellpert', sha:'a'.repeat(40), ref:'refs/heads/main', event:'push', token:'synthetic-test-token' }
+const context = { repository:'rakanaljuhani/sellpert', sha:'a'.repeat(40), ref:'refs/heads/main', event:'push', token:'synthetic-test-token' }
 const run = (overrides={}) => ({id:1,head_sha:context.sha,head_branch:'main',event:'push',status:'completed',conclusion:'success',...overrides})
 function fixture(batches) {
   let clock=0,calls=0
