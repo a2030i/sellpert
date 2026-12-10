@@ -270,6 +270,9 @@ a file import. Export request/response field names (`export_category_code`,
 `params`, `export_code`, `export_status`, `download_url`) are not shown in Noon's
 public reference pages; they are `NEEDS_CONFIRMATION` against a real response
 before synchronization relies on them.
+Reported export limits per project (Noon, 2026-12-08): orders export 3 per 30
+minutes; catalog export (`noon_catalog_catalogexport`) 2 per 30 minutes,
+refreshed about every 30 minutes. Details in the kickoff document.
 
 ### File-only and retired paths
 
