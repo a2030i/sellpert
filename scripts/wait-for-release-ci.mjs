@@ -2,7 +2,7 @@ import { appendFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
 export function validateReleaseContext({ repository, sha, ref, event }) {
-  if (repository !== 'a2030i/sellpert') throw new Error('Unexpected release repository')
+  if (repository !== 'rakanaljuhani/sellpert') throw new Error('Unexpected release repository')
   if (!/^[a-f0-9]{40}$/.test(sha || '')) throw new Error('Invalid immutable release SHA')
   if (!['refs/heads/main', 'refs/heads/master'].includes(ref)) throw new Error('Production releases require main/master')
   if (!['push', 'workflow_dispatch'].includes(event)) throw new Error('Unsupported release event')
