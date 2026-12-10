@@ -148,8 +148,18 @@ a technical scope description; actual access remains **NEEDS_CONFIRMATION**.
 | Advertising | Not available through the connection. |
 | OAuth | One client for all merchants, granting full Project Owner access to the merchant project. |
 | Test environment | Static Sandbox only; no separate OAuth test environment. |
-| Limits | Most APIs: 1,500 requests per 60 seconds. Exports: two exports of the same type per 30 minutes per project. Verify endpoint-specific limits when implementing. |
+| Limits | Most APIs: 1,500 requests per 60 seconds. Exports: per type and per project, see the correction below (the original reply said two of the same type per 30 minutes). Verify endpoint-specific limits when implementing. |
 | Registration | Separate integrator project; service account with OAuth Admin and User Admin; OAuth client with callback on our domain; review can take up to two weeks. |
+
+Correction from Noon (2026-12-08, relayed by the owner; reported, not tested):
+
+| Export | Limit per project | Notes |
+| --- | --- | --- |
+| `noon_noonoms_ordersexport` | 3 exports per 30 minutes | Orders across FBN and FBP. |
+| `noon_catalog_catalogexport` | 2 exports per 30 minutes | Refreshed by Noon about every 30 minutes. May supply the FBP price and `partner_sku` missing from the orders export (`NEEDS_CONFIRMATION` against a real file). |
+
+Scheduling must stay within these limits and must not request a new catalog
+export more often than its refresh interval.
 
 Owner decisions recorded for the handoff:
 
