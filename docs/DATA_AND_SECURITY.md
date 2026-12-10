@@ -88,6 +88,13 @@ Account switching and admin viewing do not themselves grant new backend rights.
 - Raw provider payloads, customer fields, credentials and audit records have
   restricted column/RPC access. Do not replace safe projections with `select('*')`
   to work around an access error.
+- `security.write_audit_log` records reviewable changes only (2026-12-10). An
+  update whose redacted row is unchanged once sync heartbeats and progress
+  fields (`updated_at`, `last_sync_at`, `extra.sync`, `extra.sync_lock`, …) are
+  removed writes no row; other updates store only the changed keys. Before this,
+  sync snapshots filled ~1 GB of `audit_log` and made the database read-only.
+  Do not add per-run sync state to audited columns other than those listed in
+  `security.audit_strip_operational`.
 
 Key migration families: `bootstrap_security_access_context`,
 `enforce_opt_in_mfa_across_data_api`, `restore_linked_workspace_rls`,
